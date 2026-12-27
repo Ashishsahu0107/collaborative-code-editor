@@ -16,14 +16,25 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load .env from server root (two levels up from config/)
+// Load .env.local (taking precedence) and .env from server root (two levels up from config/)
+dotenv.config({ path: path.resolve(__dirname, '../../.env.local') });
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 // Transform empty strings to undefined for optional fields
 const preprocessSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  CLIENT_URL: z
+    .string()
+    .default('http://localhost:5173')
+    .refine(
+      (val) =>
+        val
+          .split(',')
+          .map((u) => u.trim())
+          .every((u) => z.string().url().safeParse(u).success),
+      { message: 'Invalid URL' },
+    ),
   MONGODB_URI: z.preprocess(
     (val) => (val === '' || val === undefined ? undefined : val),
     z.string().refine(
@@ -85,7 +96,7 @@ export function loadEnv(): EnvConfig {
 
     // In development/test, throw with clear message about what's wrong
     throw new Error(
-      `Environment configuration invalid: ${result.error.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join('; ')}`,
+      `Environment configuration invalid: ${result.error.issues.map((e) => `${e.path.join('.')}: ${e.message}`).join('; ')}`,
     );
   }
 

@@ -5,10 +5,8 @@
  */
 
 import { Socket, Server as SocketIOServer } from 'socket.io';
-import * as Y from 'yjs';
 import logger from '../utils/logger.js';
 import { 
-  getOrCreateDocument, 
   getDocumentState, 
   applyUpdate,
   flushDocument 
@@ -20,7 +18,7 @@ const roomAwareness = new Map<string, Map<string, any>>();
 /**
  * Set up collaboration event handlers for a socket.
  */
-export function setupCollaborationHandlers(socket: Socket, io: SocketIOServer): void {
+export function setupCollaborationHandlers(socket: Socket, _io: SocketIOServer): void {
   // Handle Yjs document sync request
   socket.on('collab:sync-request', async (data: { roomId: string }, callback) => {
     try {

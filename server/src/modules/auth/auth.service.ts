@@ -93,7 +93,7 @@ export function generateToken(user: IUser): string {
   };
 
   const options: jwt.SignOptions = {
-    expiresIn: env.JWT_EXPIRES_IN,
+    expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
   };
 
   if (env.JWT_ISSUER) {

@@ -83,7 +83,7 @@ const userSchema = new Schema<IUser>(
   {
     timestamps: true,
     toJSON: {
-      transform(_doc, ret) {
+      transform(_doc, ret: Record<string, unknown>) {
         // Remove passwordHash from JSON output
         delete ret.passwordHash;
         delete ret.__v;

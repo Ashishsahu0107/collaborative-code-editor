@@ -30,16 +30,19 @@ export async function createInvitation(
 ) {
   try {
     const { projectId } = req.params;
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
+    }
+    if (!projectId) {
+      throw new ValidationError('Project ID is required');
     }
 
     // Validate request body
     const validation = createInvitationSchema.safeParse(req.body);
     if (!validation.success) {
-      throw new ValidationError('Invalid invitation data', validation.error.errors);
+      throw new ValidationError('Invalid invitation data', validation.error.issues);
     }
 
     const { email, role } = validation.data;
@@ -76,10 +79,13 @@ export async function listInvitations(
 ) {
   try {
     const { projectId } = req.params;
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
+    }
+    if (!projectId) {
+      throw new ValidationError('Project ID is required');
     }
 
     const invitations = await invitationService.listInvitations(projectId, userId);
@@ -104,7 +110,7 @@ export async function listPendingInvitations(
   next: NextFunction
 ) {
   try {
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
@@ -133,16 +139,19 @@ export async function acceptInvitation(
 ) {
   try {
     const { invitationId } = req.params;
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
+    }
+    if (!invitationId) {
+      throw new ValidationError('Invitation ID is required');
     }
 
     // Validate request body
     const validation = acceptInvitationSchema.safeParse(req.body);
     if (!validation.success) {
-      throw new ValidationError('Invalid acceptance data', validation.error.errors);
+      throw new ValidationError('Invalid acceptance data', validation.error.issues);
     }
 
     const { token } = validation.data;
@@ -170,10 +179,13 @@ export async function declineInvitation(
 ) {
   try {
     const { invitationId } = req.params;
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
+    }
+    if (!invitationId) {
+      throw new ValidationError('Invitation ID is required');
     }
 
     const { token } = req.body;
@@ -204,10 +216,13 @@ export async function revokeInvitation(
 ) {
   try {
     const { invitationId } = req.params;
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
+    }
+    if (!invitationId) {
+      throw new ValidationError('Invitation ID is required');
     }
 
     await invitationService.revokeInvitation(invitationId, userId);

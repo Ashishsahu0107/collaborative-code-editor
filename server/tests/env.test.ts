@@ -11,6 +11,9 @@ describe('Environment Configuration', () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
+    delete process.env['JWT_SECRET'];
+    delete process.env['MONGODB_URI'];
+    delete process.env['EXECUTION_SERVICE_URL'];
     resetEnv();
   });
 

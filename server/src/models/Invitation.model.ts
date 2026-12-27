@@ -110,7 +110,7 @@ const invitationSchema = new Schema<IInvitation>(
   {
     timestamps: true,
     toJSON: {
-      transform(_doc, ret) {
+      transform(_doc, ret: Record<string, unknown>) {
         delete ret.__v;
         delete ret.tokenHash; // Never expose token hash in JSON
         ret.id = ret._id;

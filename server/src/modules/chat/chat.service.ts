@@ -10,7 +10,6 @@ import { Types } from 'mongoose';
 import Message from '../../models/Message.model.js';
 import Project from '../../models/Project.model.js';
 import ProjectMember from '../../models/ProjectMember.model.js';
-import User from '../../models/User.model.js';
 import logger from '../../utils/logger.js';
 import { AppError } from '../../middleware/errorHandler.js';
 

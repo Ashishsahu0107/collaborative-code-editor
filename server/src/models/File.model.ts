@@ -119,7 +119,7 @@ const fileSchema = new Schema<IFile>(
   {
     timestamps: true,
     toJSON: {
-      transform(_doc, ret) {
+      transform(_doc, ret: Record<string, unknown>) {
         delete ret.__v;
         ret.id = ret._id;
         delete ret._id;

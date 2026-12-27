@@ -8,18 +8,24 @@ import app from '../src/app.js';
 import { loadEnv, resetEnv } from '../src/config/env.js';
 import { Types } from 'mongoose';
 
-// Mock User model
-const mockUserId = new Types.ObjectId().toString();
-const mockUser = {
-  _id: mockUserId,
-  email: 'test@example.com',
-  name: 'Test User',
-  isActive: true,
-  comparePassword: async () => true,
-};
-
-// Mock Project model
-const mockProjectId = new Types.ObjectId().toString();
+// Hoisted mocks for vi.mock factories
+const { mockUserId, mockUser, mockProjectId, mockFiles } = vi.hoisted(() => {
+  const { Types: MongooseTypes } = require('mongoose');
+  const userId = new MongooseTypes.ObjectId().toString();
+  const projectId = new MongooseTypes.ObjectId().toString();
+  return {
+    mockUserId: userId,
+    mockUser: {
+      _id: userId,
+      email: 'test@example.com',
+      name: 'Test User',
+      isActive: true,
+      comparePassword: async () => true,
+    },
+    mockProjectId: projectId,
+    mockFiles: [] as any[],
+  };
+});
 
 vi.mock('../src/models/User.model.js', () => ({
   default: {
@@ -38,34 +44,41 @@ vi.mock('../src/models/Project.model.js', () => {
 
   return {
     default: {
-      findOne: vi.fn().mockResolvedValue(mockProject),
+      findOne: vi.fn().mockReturnValue({
+        exec: vi.fn().mockResolvedValue(mockProject),
+      }),
     },
   };
 });
 
-// Mock File model
-let mockFiles: any[] = [];
-
-vi.mock('../src/models/File.model.js', () => {
-  const MockFile = vi.fn().mockImplementation((data: any) => ({
-    ...data,
-    _id: new Types.ObjectId(),
-    save: vi.fn().mockResolvedValue(true),
-    toSafeJSON: function (includeContent = false) {
-      return {
-        id: this._id.toString(),
-        projectId: this.projectId.toString(),
-        name: this.name,
-        path: this.path,
-        type: this.type,
-        language: this.language,
-        content: includeContent ? this.content : undefined,
-        version: this.version || 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-    },
-  }));
+vi.mock('../src/models/File.model.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/models/File.model.js')>();
+  const MockFile = vi.fn().mockImplementation((data: any) => {
+    const doc: any = {
+      ...data,
+      _id: new Types.ObjectId(),
+      version: data.version || 1,
+      toSafeJSON: function (includeContent = false) {
+        return {
+          id: this._id.toString(),
+          projectId: this.projectId.toString(),
+          name: this.name,
+          path: this.path,
+          type: this.type,
+          language: this.language,
+          content: includeContent ? this.content : undefined,
+          version: this.version || 1,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      },
+    };
+    doc.save = vi.fn().mockImplementation(async () => {
+      mockFiles.push(doc);
+      return doc;
+    });
+    return doc;
+  });
 
   (MockFile as any).find = vi.fn().mockImplementation(() => ({
     sort: vi.fn().mockReturnThis(),
@@ -73,17 +86,20 @@ vi.mock('../src/models/File.model.js', () => {
   }));
 
   (MockFile as any).findOne = vi.fn().mockImplementation((filter: any) => {
-    const file = mockFiles.find(
-      (f) =>
-        f._id.toString() === filter._id?.toString() &&
-        f.projectId.toString() === filter.projectId?.toString(),
-    );
+    const file = mockFiles.find((f) => {
+      if (filter._id && f._id.toString() !== filter._id.toString()) return false;
+      if (filter.projectId && f.projectId.toString() !== filter.projectId.toString()) return false;
+      if (filter.path && f.path !== filter.path) return false;
+      return true;
+    });
     return {
       exec: vi.fn().mockResolvedValue(file || null),
     };
   });
 
-  (MockFile as any).countDocuments = vi.fn().mockResolvedValue(mockFiles.length);
+  (MockFile as any).countDocuments = vi.fn().mockImplementation(() => ({
+    exec: vi.fn().mockResolvedValue(mockFiles.length),
+  }));
 
   (MockFile as any).deleteOne = vi.fn().mockImplementation((filter: any) => {
     const index = mockFiles.findIndex((f) => f._id.toString() === filter._id?.toString());
@@ -96,7 +112,7 @@ vi.mock('../src/models/File.model.js', () => {
 
   (MockFile as any).deleteMany = vi.fn().mockResolvedValue({ deletedCount: 0 });
 
-  return { default: MockFile, File: MockFile };
+  return { ...actual, default: MockFile, File: MockFile };
 });
 
 // Helper to create auth cookie
@@ -128,7 +144,7 @@ describe('File API', () => {
   });
 
   beforeEach(() => {
-    mockFiles = [];
+    mockFiles.length = 0;
     vi.clearAllMocks();
   });
 

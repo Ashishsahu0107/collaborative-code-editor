@@ -8,19 +8,22 @@ import app from '../src/app.js';
 import { loadEnv, resetEnv } from '../src/config/env.js';
 import { Types } from 'mongoose';
 
-// Mock User model
-const mockUserId = new Types.ObjectId().toString();
-const mockUser = {
-  _id: mockUserId,
-  email: 'test@example.com',
-  name: 'Test User',
-  isActive: true,
-  comparePassword: async () => true,
-};
-
-// Mock Project model
-const mockProjectId = new Types.ObjectId().toString();
-let mockProjects: any[] = [];
+// Hoisted mocks for vi.mock factories
+const { mockUserId, mockUser, mockProjects } = vi.hoisted(() => {
+  const { Types: MongooseTypes } = require('mongoose');
+  const userId = new MongooseTypes.ObjectId().toString();
+  return {
+    mockUserId: userId,
+    mockUser: {
+      _id: userId,
+      email: 'test@example.com',
+      name: 'Test User',
+      isActive: true,
+      comparePassword: async () => true,
+    },
+    mockProjects: [] as any[],
+  };
+});
 
 vi.mock('../src/models/User.model.js', () => ({
   default: {
@@ -30,25 +33,31 @@ vi.mock('../src/models/User.model.js', () => ({
 }));
 
 vi.mock('../src/models/Project.model.js', () => {
-  const MockProject = vi.fn().mockImplementation((data: any) => ({
-    ...data,
-    _id: new Types.ObjectId(),
-    ownerId: data.ownerId,
-    save: vi.fn().mockResolvedValue(true),
-    toSafeJSON: function () {
-      return {
-        id: this._id.toString(),
-        name: this.name,
-        description: this.description,
-        ownerId: this.ownerId.toString(),
-        visibility: this.visibility || 'private',
-        defaultLanguage: this.defaultLanguage || 'javascript',
-        fileCount: this.fileCount || 0,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-    },
-  }));
+  const MockProject = vi.fn().mockImplementation((data: any) => {
+    const doc: any = {
+      ...data,
+      _id: new Types.ObjectId(),
+      ownerId: data.ownerId,
+      toSafeJSON: function () {
+        return {
+          id: this._id.toString(),
+          name: this.name,
+          description: this.description,
+          ownerId: this.ownerId.toString(),
+          visibility: this.visibility || 'private',
+          defaultLanguage: this.defaultLanguage || 'javascript',
+          fileCount: this.fileCount || 0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      },
+    };
+    doc.save = vi.fn().mockImplementation(async () => {
+      mockProjects.push(doc);
+      return doc;
+    });
+    return doc;
+  });
 
   (MockProject as any).find = vi.fn().mockImplementation(() => ({
     sort: vi.fn().mockReturnThis(),
@@ -66,7 +75,9 @@ vi.mock('../src/models/Project.model.js', () => {
     };
   });
 
-  (MockProject as any).countDocuments = vi.fn().mockResolvedValue(mockProjects.length);
+  (MockProject as any).countDocuments = vi.fn().mockImplementation(() => ({
+    exec: vi.fn().mockResolvedValue(mockProjects.length),
+  }));
 
   (MockProject as any).findOneAndUpdate = vi.fn().mockImplementation((filter: any, update: any) => {
     const index = mockProjects.findIndex(
@@ -94,12 +105,20 @@ vi.mock('../src/models/Project.model.js', () => {
 });
 
 // Mock File model
-vi.mock('../src/models/File.model.js', () => ({
-  default: {
-    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
-    countDocuments: vi.fn().mockResolvedValue(0),
-  },
-}));
+vi.mock('../src/models/File.model.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/models/File.model.js')>();
+  return {
+    ...actual,
+    default: {
+      deleteMany: vi.fn().mockReturnValue({
+        exec: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+      }),
+      countDocuments: vi.fn().mockReturnValue({
+        exec: vi.fn().mockResolvedValue(0),
+      }),
+    },
+  };
+});
 
 // Helper to create auth cookie
 function createAuthCookie() {
@@ -130,7 +149,7 @@ describe('Project API', () => {
   });
 
   beforeEach(() => {
-    mockProjects = [];
+    mockProjects.length = 0;
     vi.clearAllMocks();
   });
 

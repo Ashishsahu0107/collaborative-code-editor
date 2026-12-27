@@ -100,7 +100,7 @@ export async function updateMemberRole(
   }
 
   // Prevent role change to owner
-  if (newRole === 'owner') {
+  if ((newRole as string) === 'owner') {
     throw new AppError('Cannot assign owner role', 400);
   }
 

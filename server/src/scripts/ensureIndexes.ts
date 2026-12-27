@@ -45,7 +45,7 @@ const INDEX_DEFINITIONS = {
  */
 async function ensureIndexesForCollection(
   collectionName: string,
-  indexes: Array<{ key: Record<string, number>; options: mongoose.CreateIndexOptions }>
+  indexes: Array<{ key: Record<string, number>; options: Record<string, unknown> }>
 ): Promise<void> {
   const db = mongoose.connection.db;
   if (!db) {
@@ -102,7 +102,10 @@ export async function ensureAllIndexes(): Promise<void> {
 
   try {
     for (const [collectionName, indexes] of Object.entries(INDEX_DEFINITIONS)) {
-      await ensureIndexesForCollection(collectionName, indexes);
+      await ensureIndexesForCollection(
+        collectionName,
+        indexes as Array<{ key: Record<string, number>; options: Record<string, unknown> }>
+      );
     }
 
     logger.info('Database index verification completed successfully');
@@ -129,7 +132,8 @@ export async function getIndexStats(): Promise<Record<string, any>> {
     try {
       const collection = db.collection(collectionName);
       const indexes = await collection.indexes();
-      const stats_data = await collection.stats();
+      const stats_data = await db.command({ collStats: collectionName });
+      const indexSizes = (stats_data.indexSizes || {}) as Record<string, number>;
       
       stats[collectionName] = {
         indexCount: indexes.length,
@@ -137,9 +141,9 @@ export async function getIndexStats(): Promise<Record<string, any>> {
           name: idx.name,
           key: idx.key,
           unique: idx.unique || false,
-          size: stats_data.indexSizes[idx.name] || 0,
+          size: (idx.name && indexSizes[idx.name]) || 0,
         })),
-        totalIndexSize: Object.values(stats_data.indexSizes).reduce((sum: number, size: any) => sum + size, 0),
+        totalIndexSize: Object.values(indexSizes).reduce((sum: number, size: number) => sum + size, 0),
       };
     } catch (error) {
       stats[collectionName] = {
@@ -173,7 +177,7 @@ export async function cleanupUnusedIndexes(): Promise<void> {
       requiredIndexNames.add('_id_'); // Always keep _id index
 
       for (const index of existingIndexes) {
-        if (!requiredIndexNames.has(index.name)) {
+        if (index.name && !requiredIndexNames.has(index.name)) {
           await collection.dropIndex(index.name);
           logger.info(`Dropped unused index: ${index.name} on ${collectionName}`);
         }

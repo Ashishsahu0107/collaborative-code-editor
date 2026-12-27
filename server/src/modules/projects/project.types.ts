@@ -18,7 +18,7 @@ export interface CreateProjectRequest {
  */
 export interface UpdateProjectRequest {
   name?: string;
-  description?: string;
+  description?: string | null;
   defaultLanguage?: string;
   visibility?: ProjectVisibility;
 }
