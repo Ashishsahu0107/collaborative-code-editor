@@ -33,17 +33,31 @@ vi.mock('../src/models/User.model.js', () => {
     }),
   };
 
+  const MockUser: any = vi.fn().mockImplementation((data: any) => ({
+    ...mockUser,
+    ...data,
+    _id: mockUser._id,
+    isActive: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    save: vi.fn().mockResolvedValue(true),
+    comparePassword: vi.fn().mockResolvedValue(true),
+    toSafeJSON: vi.fn().mockReturnValue({
+      id: mockUser._id,
+      email: data?.email || mockUser.email,
+      name: data?.name || mockUser.name,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }),
+  }));
+  MockUser.findOne = vi.fn();
+  MockUser.findById = vi.fn();
+  MockUser.create = vi.fn().mockResolvedValue(mockUser);
+
   return {
-    default: {
-      findOne: vi.fn(),
-      findById: vi.fn(),
-      create: vi.fn().mockResolvedValue(mockUser),
-    },
-    User: {
-      findOne: vi.fn(),
-      findById: vi.fn(),
-      create: vi.fn().mockResolvedValue(mockUser),
-    },
+    default: MockUser,
+    User: MockUser,
   };
 });
 
@@ -149,6 +163,8 @@ describe('Authentication Endpoints', () => {
         email: 'test@example.com',
         name: 'Test User',
         isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
         comparePassword: vi.fn().mockResolvedValue(true),
       };
       mockFindOne.mockResolvedValue(mockUser as any);

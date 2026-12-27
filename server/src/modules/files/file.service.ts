@@ -16,12 +16,11 @@ import {
   normalizePath,
   buildFullPath,
   getParentPath,
-  isDescendantPath,
 } from './file.validation.js';
 import type {
-  CreateFileInput,
-  UpdateFileInput,
-  ListFilesQueryInput,
+  CreateFileRequest as CreateFileInput,
+  UpdateFileRequest as UpdateFileInput,
+  ListFilesQuery as ListFilesQueryInput,
 } from './file.types.js';
 
 /**
@@ -36,7 +35,7 @@ export async function createFile(
   await verifyProjectOwnership(projectId, ownerId);
 
   // Validate parent path
-  const parentPath = normalizePath(data.path);
+  const parentPath = normalizePath(data.path ?? '');
   if (parentPath) {
     validatePath(parentPath);
 
@@ -117,7 +116,7 @@ export async function listFiles(
   await verifyProjectOwnership(projectId, ownerId);
 
   const { path, type, recursive } = query;
-  const normalizedPath = normalizePath(path);
+  const normalizedPath = normalizePath(path ?? '');
 
   // Build filter
   const filter: Record<string, unknown> = {

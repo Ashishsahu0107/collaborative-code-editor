@@ -113,7 +113,7 @@ export async function getProjectHandler(
       throw new ValidationError('Invalid project ID format');
     }
 
-    const project = await getProjectById(req.params.projectId, req.auth.userId);
+    const project = await getProjectById(idValidation.data, req.auth.userId);
 
     res.json({
       success: true,
@@ -152,7 +152,7 @@ export async function updateProjectHandler(
     }
 
     const project = await updateProject(
-      req.params.projectId,
+      idValidation.data,
       req.auth.userId,
       validationResult.data,
     );
@@ -187,7 +187,7 @@ export async function deleteProjectHandler(
       throw new ValidationError('Invalid project ID format');
     }
 
-    await deleteProject(req.params.projectId, req.auth.userId);
+    await deleteProject(idValidation.data, req.auth.userId);
 
     res.json({
       success: true,

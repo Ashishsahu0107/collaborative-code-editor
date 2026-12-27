@@ -46,7 +46,7 @@ describe('Project Management Integration Tests', () => {
         password: 'Password123!',
       });
 
-    authCookie = registerResponse.headers['set-cookie'][0];
+    authCookie = registerResponse.headers['set-cookie']?.[0] ?? '';
     userId = registerResponse.body.data.id;
   });
 
@@ -212,7 +212,7 @@ describe('Project Management Integration Tests', () => {
           password: 'Password123!',
         });
 
-      const otherUserCookie = otherUserResponse.headers['set-cookie'][0];
+      const otherUserCookie = otherUserResponse.headers['set-cookie']?.[0] ?? '';
 
       // Try to access the project
       const response = await request(app)
@@ -272,7 +272,7 @@ describe('Project Management Integration Tests', () => {
           password: 'Password123!',
         });
 
-      const otherUserCookie = otherUserResponse.headers['set-cookie'][0];
+      const otherUserCookie = otherUserResponse.headers['set-cookie']?.[0] ?? '';
 
       // Try to update the project
       const response = await request(app)
@@ -326,7 +326,7 @@ describe('Project Management Integration Tests', () => {
           password: 'Password123!',
         });
 
-      const otherUserCookie = otherUserResponse.headers['set-cookie'][0];
+      const otherUserCookie = otherUserResponse.headers['set-cookie']?.[0] ?? '';
 
       // Try to delete the project
       const response = await request(app)

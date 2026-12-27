@@ -164,7 +164,7 @@ describe('Authentication Integration Tests', () => {
           password: 'Password123!',
         });
 
-      authCookie = registerResponse.headers['set-cookie'][0];
+      authCookie = registerResponse.headers['set-cookie']?.[0] ?? '';
     });
 
     it('should return current user profile when authenticated', async () => {
@@ -199,7 +199,7 @@ describe('Authentication Integration Tests', () => {
           password: 'Password123!',
         });
 
-      authCookie = registerResponse.headers['set-cookie'][0];
+      authCookie = registerResponse.headers['set-cookie']?.[0] ?? '';
     });
 
     it('should logout successfully', async () => {
@@ -240,7 +240,7 @@ describe('Authentication Integration Tests', () => {
           password: 'Password123!',
         });
 
-      authCookie = registerResponse.headers['set-cookie'][0];
+      authCookie = registerResponse.headers['set-cookie']?.[0] ?? '';
     });
 
     it('should allow access to protected routes when authenticated', async () => {

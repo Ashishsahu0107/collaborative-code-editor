@@ -26,7 +26,7 @@ import { getCorsOptions } from './config/cors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
-import { performanceMonitor, getPerformanceMetricsHandler } from './middleware/performanceMonitor.js';
+import { performanceMonitor } from './middleware/performanceMonitor.js';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import projectRoutes from './modules/projects/project.routes.js';
@@ -76,7 +76,7 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
 // ─── Cookie Parsing ──────────────────────────────────────────────────────────
-app.use(cookieParser());
+app.use(cookieParser() as unknown as express.RequestHandler);
 
 // ─── API Routes ──────────────────────────────────────────────────────────────
 // Versioned API prefix

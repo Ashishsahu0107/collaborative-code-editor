@@ -91,7 +91,7 @@ export function performanceMonitor(req: Request, res: Response, next: NextFuncti
     }
 
     // Call original end
-    return originalEnd.apply(res, args);
+    return originalEnd.apply(res, args as Parameters<typeof originalEnd>);
   };
 
   next();
@@ -140,7 +140,7 @@ export function resetPerformanceMetrics(): void {
 /**
  * Performance monitoring endpoint handler
  */
-export function getPerformanceMetricsHandler(req: Request, res: Response): void {
+export function getPerformanceMetricsHandler(_req: Request, res: Response): void {
   const metrics = getPerformanceMetrics();
   
   res.json({

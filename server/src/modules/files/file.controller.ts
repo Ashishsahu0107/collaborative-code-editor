@@ -57,7 +57,7 @@ export async function createFileHandler(
     }
 
     const file = await createFile(
-      req.params.projectId,
+      projectIdValidation.data,
       req.auth.userId,
       validationResult.data,
     );
@@ -99,7 +99,7 @@ export async function listFilesHandler(
     }
 
     const files = await listFiles(
-      req.params.projectId,
+      projectIdValidation.data,
       req.auth.userId,
       validationResult.data,
     );
@@ -140,8 +140,8 @@ export async function getFileHandler(
     }
 
     const file = await getFileById(
-      req.params.projectId,
-      req.params.fileId,
+      projectIdValidation.data,
+      fileIdValidation.data,
       req.auth.userId,
     );
 
@@ -187,8 +187,8 @@ export async function updateFileHandler(
     }
 
     const file = await updateFile(
-      req.params.projectId,
-      req.params.fileId,
+      projectIdValidation.data,
+      fileIdValidation.data,
       req.auth.userId,
       validationResult.data,
     );
@@ -235,8 +235,8 @@ export async function renameFileHandler(
     }
 
     const file = await renameFile(
-      req.params.projectId,
-      req.params.fileId,
+      projectIdValidation.data,
+      fileIdValidation.data,
       req.auth.userId,
       validationResult.data.newName,
     );
@@ -276,7 +276,7 @@ export async function deleteFileHandler(
       throw new ValidationError('Invalid file ID format');
     }
 
-    await deleteFile(req.params.projectId, req.params.fileId, req.auth.userId);
+    await deleteFile(projectIdValidation.data, fileIdValidation.data, req.auth.userId);
 
     res.json({
       success: true,

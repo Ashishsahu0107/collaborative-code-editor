@@ -5,12 +5,12 @@
 import { Types } from 'mongoose';
 import Project, { type IProject } from '../../models/Project.model.js';
 import File from '../../models/File.model.js';
-import { AppError, NotFoundError } from '../../middleware/errorHandler.js';
+import { NotFoundError } from '../../middleware/errorHandler.js';
 import logger from '../../utils/logger.js';
 import type {
-  CreateProjectInput,
-  UpdateProjectInput,
-  ListProjectsQueryInput,
+  CreateProjectRequest as CreateProjectInput,
+  UpdateProjectRequest as UpdateProjectInput,
+  ListProjectsQuery as ListProjectsQueryInput,
 } from './project.types.js';
 
 /**
@@ -45,7 +45,13 @@ export async function listProjects(
   ownerId: string,
   query: ListProjectsQueryInput,
 ): Promise<{ projects: IProject[]; total: number }> {
-  const { page, limit, search, sortBy, sortOrder } = query;
+  const {
+    page = 1,
+    limit = 20,
+    search,
+    sortBy = 'updatedAt',
+    sortOrder = 'desc',
+  } = query;
   const skip = (page - 1) * limit;
 
   // Build filter

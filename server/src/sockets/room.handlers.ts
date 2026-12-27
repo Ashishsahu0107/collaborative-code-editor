@@ -18,7 +18,7 @@ const roomParticipants = new Map<string, Map<string, { userId: string; email: st
 /**
  * Set up room event handlers for a socket.
  */
-export function setupRoomHandlers(socket: Socket, io: SocketIOServer): void {
+export function setupRoomHandlers(socket: Socket, _io: SocketIOServer): void {
   // Join collaboration room
   socket.on('room:join', async (data: { projectId: string; fileId: string }, callback) => {
     try {
@@ -103,7 +103,7 @@ export function setupRoomHandlers(socket: Socket, io: SocketIOServer): void {
       roomParticipants.get(roomId)!.set(socket.id, { userId, email });
 
       // Get or create Yjs document
-      const doc = await getOrCreateDocument(projectId, fileId);
+      await getOrCreateDocument(projectId, fileId);
 
       logger.info('User joined collaboration room', { 
         socketId: socket.id, 

@@ -59,7 +59,7 @@ export async function executeCodeHandler(
   next: NextFunction
 ): Promise<void> {
   try {
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
     if (!userId) {
       throw new AppError('Authentication required', 401);
     }

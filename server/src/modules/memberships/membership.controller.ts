@@ -25,10 +25,13 @@ export async function listMembers(
 ) {
   try {
     const { projectId } = req.params;
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
+    }
+    if (!projectId) {
+      throw new ValidationError('Project ID is required');
     }
 
     const members = await membershipService.listMembers(projectId, userId);
@@ -54,16 +57,19 @@ export async function updateMemberRole(
 ) {
   try {
     const { projectId, memberId } = req.params;
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
+    }
+    if (!projectId || !memberId) {
+      throw new ValidationError('Project ID and Member ID are required');
     }
 
     // Validate request body
     const validation = updateRoleSchema.safeParse(req.body);
     if (!validation.success) {
-      throw new ValidationError('Invalid role data', validation.error.errors);
+      throw new ValidationError('Invalid role data', validation.error.issues);
     }
 
     const { role } = validation.data;
@@ -96,10 +102,13 @@ export async function removeMember(
 ) {
   try {
     const { projectId, memberId } = req.params;
-    const userId = req.user?.id;
+    const userId = req.auth?.userId;
 
     if (!userId) {
       throw new ValidationError('User not authenticated');
+    }
+    if (!projectId || !memberId) {
+      throw new ValidationError('Project ID and Member ID are required');
     }
 
     await membershipService.removeMember(projectId, memberId, userId);

@@ -5,7 +5,6 @@
  */
 
 import * as Y from 'yjs';
-import { Types } from 'mongoose';
 import File from '../../models/File.model.js';
 import logger from '../../utils/logger.js';
 
@@ -101,7 +100,7 @@ function schedulePersistence(
  */
 async function persistDocument(
   roomId: string,
-  projectId: string,
+  _projectId: string,
   fileId: string,
   doc: Y.Doc
 ): Promise<void> {

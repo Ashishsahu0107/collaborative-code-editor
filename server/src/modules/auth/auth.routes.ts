@@ -2,7 +2,7 @@
  * Authentication routes.
  */
 
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import cookieParser from 'cookie-parser';
 import { register, login, logout, getCurrentUser } from './auth.controller.js';
 import { authenticate } from '../../middleware/authenticate.js';
@@ -11,7 +11,7 @@ import { authRateLimiter } from '../../middleware/rateLimiter.js';
 const router = Router();
 
 // Cookie parser middleware
-router.use(cookieParser());
+router.use(cookieParser() as unknown as RequestHandler);
 
 // Public routes with rate limiting
 router.post('/register', authRateLimiter, register);

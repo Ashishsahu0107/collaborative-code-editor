@@ -8,12 +8,9 @@ import * as membershipController from './membership.controller.js';
 
 const router = Router();
 
-// All membership routes require authentication
-router.use(authenticate);
-
 // Project member management routes
-router.get('/projects/:projectId/members', membershipController.listMembers);
-router.patch('/projects/:projectId/members/:memberId', membershipController.updateMemberRole);
-router.delete('/projects/:projectId/members/:memberId', membershipController.removeMember);
+router.get('/projects/:projectId/members', authenticate, membershipController.listMembers);
+router.patch('/projects/:projectId/members/:memberId', authenticate, membershipController.updateMemberRole);
+router.delete('/projects/:projectId/members/:memberId', authenticate, membershipController.removeMember);
 
 export default router;
